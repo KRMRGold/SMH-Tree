@@ -471,6 +471,8 @@ A specialist agent is a role definition, not a dedicated model instance. It may 
 
 A task plan should be inspectable before consequential execution. It should identify the intended operations, affected resources, dependencies, required permissions, expected outputs, and verification criteria. The system should be able to pause for clarification or approval rather than silently guessing.
 
+**Skill packaging and routing prior art:** [HashiCorp Agent Skills](https://github.com/hashicorp/agent-skills) demonstrates canonical skill directories, product bundles, platform adapters, lifecycle metadata and supported-model documentation. Evaluate a provider-neutral skill registry with versioned provenance, compatibility, task relevance and scoped activation. Keep skills (procedural guidance), models, memory and executable tools/MCP distinct; inspect selected skill revisions and context costs in existing run records. Imported skills must not grant tool permissions or override mandatory instructions; review executable assets and external transfers separately. Compare small and large models with and without skills using controlled tasks, fixed tool access, acceptance tests, latency and token/resource use. Record failures and distinguish measured compatibility from declared support. Reuse the Context Lab and existing routing contracts; this is prior art, not a new dependency or milestone.
+
 ### 7.10 Interactive Application State and Human-Guided Editing
 
 Application integrations should support bidirectional interaction rather than one-way command execution.
