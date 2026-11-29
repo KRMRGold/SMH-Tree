@@ -6,6 +6,8 @@ Derived from "Distributed Cognitive Architecture v0.4". The vision document says
 
 ---
 
+**Documentation boundary:** This specification is the authoritative MVP contract. For recorded implementation status and exact acceptance evidence, consult [maintenance](docs/MAINTENANCE.md) and [test record](docs/TEST_RECORD.md). Long-term design belongs in [Distributed Cognitive Architecture](Distributed-Cognitive-Architecture.md); the [research catalog](docs/RESEARCH.md) indexes prior art. Post-MVP extensions below remain deferred and do not change M0–M10 acceptance.
+
 ## 0. Instructions for the LLM builder
 
 Read this section first and follow it for the whole build.
