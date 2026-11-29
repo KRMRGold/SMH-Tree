@@ -1,6 +1,22 @@
 # Distributed Cognitive Architecture
 **Design Document — v0.11**
 
+## Architecture overview and navigation
+
+This document owns long-term design and research proposals. [Build-spec.md](Build-spec.md) governs MVP implementation and acceptance; [maintenance](docs/MAINTENANCE.md) records actual status. Unless explicitly accepted there, a proposed capability is not evidence of implementation. See [research catalog](docs/RESEARCH.md) for prior art.
+
+| Domain | Responsibilities | Canonical sections |
+| --- | --- | --- |
+| Knowledge and memory | Graphs, provenance, claims, evidence, contradictions, consolidation | 3.1, 4, 5, 6.2 |
+| Context engineering | Discovery, retrieval, scoping, compilation and budgets | Contextual discovery, 6 |
+| Cognitive orchestration | Task state, skills, MCP, capabilities, decomposition, feedback loops | 3.2–3.3, 7.1–7.9, 8 |
+| Model intelligence | Adaptation, specialist models, resource-aware inference | 7.7, 9, 16.11–16.12 |
+| Human interaction | Branches, shared attention, direct manipulation and application control | 4.1, 7.10, 11 |
+| Observability and evaluation | Execution provenance, Context Lab, experiments and verification | 7.11, 7.13 |
+| Infrastructure and security | Permissions, execution boundaries, storage, providers and deployment | 7.12, 12, 16 |
+
+These domains are navigation groupings, not new subsystems. Existing section identifiers remain stable for cross-references. Keep detailed proposals in their canonical sections and index research references in the catalog rather than duplicating design requirements.
+
 ## Contextual discovery and consideration routing (proposed)
 
 Shared reference: [Contextual Discovery and Consideration Architecture](https://github.com/KRMRGold/Meta-Modules/blob/main/modules/contextual-discovery-and-consideration.md).
