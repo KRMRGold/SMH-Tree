@@ -1,23 +1,6 @@
 # Maintenance
 
-## Architecture documentation update — post-M10 application capabilities
-## Architecture documentation update — post-M10 model adaptation
-
-- **Scope:** Documentation-only extension to the post-M10 model lifecycle and routing design.
-- **Added:** Optional teacher/student workflows, synthetic-data provenance and review, supervised fine-tuning/LoRA/QLoRA and distillation as evidence-driven choices, candidate evaluation, model artifact versioning, controlled promotion/rollback, hardware-aware routing, and boundaries between learned behavior and external memory/retrieval/tools.
-- **Schedule:** Explicitly post-M10. No change to M8 verification, M9 sequencing, M10 acceptance, or MVP implementation scope.
-- **Implementation status:** NOT IMPLEMENTED. No training pipeline, application code, schema, dependency, model artifact, or runtime behavior changed.
-- **Design principle:** Adapt weights only for demonstrated stable behavior gaps; keep changing knowledge, project state, permissions, and user memory in authoritative external systems.
-
-## Architecture documentation update — post-M10 application capabilities
-
-- **Scope:** Documentation-only extension to the distributed architecture and build roadmap.
-- **Added:** Capability Registry, separate task/agent/model/capability routing responsibilities, interactive application-state integration, human-guided editing, targeted modifications, execution provenance, verification, and security boundaries.
-- **Examples:** Blender, CAD, video editing, and audio production are illustrative future adapters, not selected dependencies.
-- **Schedule:** Explicitly post-M10. No change to M8 verification, M9 sequencing, M10 acceptance, or MVP implementation scope.
-- **Implementation status:** NOT IMPLEMENTED. No application code, schema, dependency, or runtime behavior changed.
-- **Design principle:** Natural language expresses intent; direct manipulation provides precision; structured application state preserves continuity; independent verification checks results.
-
+Current recorded state and resume instructions appear first. Historical architecture updates are retained below; exact verification evidence belongs in [TEST_RECORD.md](TEST_RECORD.md).
 
 ## Current resume checkpoint — cross-chat pilot
 
@@ -271,3 +254,20 @@
 - **M6 acceptance complete:** CI, user-run Windows tests, and both annotated release tags are verified.
 - **M7 acceptance complete:** backend 0.7.0 is accepted. CI #157 passed 83 tests; user-reported Windows verification passed all 83 tests; annotated `backend-v0.7.0` points to the exact tested candidate commit.
 - Keep this file as the single maintenance record; update it in place after each accepted milestone.
+
+## Architecture documentation update — post-M10 model adaptation
+
+- **Scope:** Documentation-only extension to the post-M10 model lifecycle and routing design.
+- **Added:** Optional teacher/student workflows, synthetic-data provenance and review, supervised fine-tuning/LoRA/QLoRA and distillation as evidence-driven choices, candidate evaluation, model artifact versioning, controlled promotion/rollback, hardware-aware routing, and boundaries between learned behavior and external memory/retrieval/tools.
+- **Schedule:** Explicitly post-M10. No change to M8 verification, M9 sequencing, M10 acceptance, or MVP implementation scope.
+- **Implementation status:** NOT IMPLEMENTED. No training pipeline, application code, schema, dependency, model artifact, or runtime behavior changed.
+- **Design principle:** Adapt weights only for demonstrated stable behavior gaps; keep changing knowledge, project state, permissions, and user memory in authoritative external systems.
+
+## Architecture documentation update — post-M10 application capabilities
+
+- **Scope:** Documentation-only extension to the distributed architecture and build roadmap.
+- **Added:** Capability Registry, separate task/agent/model/capability routing responsibilities, interactive application-state integration, human-guided editing, targeted modifications, execution provenance, verification, and security boundaries.
+- **Examples:** Blender, CAD, video editing, and audio production are illustrative future adapters, not selected dependencies.
+- **Schedule:** Explicitly post-M10. No change to M8 verification, M9 sequencing, M10 acceptance, or MVP implementation scope.
+- **Implementation status:** NOT IMPLEMENTED. No application code, schema, dependency, or runtime behavior changed.
+- **Design principle:** Natural language expresses intent; direct manipulation provides precision; structured application state preserves continuity; independent verification checks results.
