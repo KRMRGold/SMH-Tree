@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { BackendSupervisor } from "./backend-supervisor.js";
 import { runExplorerTool } from "./explorer-tools.js";
 import { createSseParser } from "./sse-parser.js";
+import { registerWorkspaceIpc } from "./workspace-ipc.js";
 
 const squirrelStartup = app.isPackaged && process.platform === "win32" &&
   (await import("electron-squirrel-startup")).default;
@@ -194,6 +195,7 @@ function ensureOllama() {
 }
 
 function registerIpcHandlers() {
+  registerWorkspaceIpc(assertTrustedSender);
   ipcMain.handle("cog:explorer", (event, request) => {
     assertTrustedSender(event);
     return runExplorerTool(request);
@@ -266,7 +268,9 @@ function registerIpcHandlers() {
     const apiKey = await providerKey(request?.providerId);
     if (apiKey) headers["X-Provider-API-Key"] = apiKey;
     const isExtraction = method === "POST" && /^\/v1\/messages\/[^/]+\/extract-claims$/.test(url.pathname);
-    const options = { method, headers, signal: AbortSignal.timeout(isExtraction ? 150_000 : 30_000) };
+    const isToolPlan = method === "POST" && /^\/v1\/branches\/[^/]+\/tool-plan$/.test(url.pathname);
+    const timeout = isExtraction ? 150_000 : isToolPlan ? 45_000 : 30_000;
+    const options = { method, headers, signal: AbortSignal.timeout(timeout) };
     if (request.body !== undefined) {
       headers["Content-Type"] = "application/json";
       options.body = JSON.stringify(request.body);

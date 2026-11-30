@@ -38,6 +38,7 @@ def prepare_chat(
     provider_is_remote: bool = False,
     *,
     images: Sequence[ChatImage] = (),
+    tool_results: str = "",
 ) -> tuple[dict[str, object], dict[str, object], list[ChatMessage]]:
     branch = conversation_repo.get_branch(connection, branch_id)
     if branch is None:
@@ -82,6 +83,7 @@ def prepare_chat(
                 max_input_tokens=max_input_tokens,
                 reserve_output_tokens=reserve_output_tokens,
                 current_user_images=images,
+                tool_results=tool_results,
             ),
         )
     except ContextCompileError as exc:

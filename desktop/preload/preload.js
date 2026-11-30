@@ -1,7 +1,10 @@
-const { contextBridge, ipcRenderer } = require("electron");
+const { contextBridge, ipcRenderer, webUtils } = require("electron");
 
 contextBridge.exposeInMainWorld("cog", Object.freeze({
   explorer: (request) => ipcRenderer.invoke("cog:explorer", request),
+  grantWorkspace: (file) => ipcRenderer.invoke("cog:grant-workspace", webUtils.getPathForFile(file)),
+  clearWorkspace: (id) => ipcRenderer.invoke("cog:clear-workspace", id),
+  runWorkspace: (id, action) => ipcRenderer.invoke("cog:workspace-operation", { id, action }),
   startOllama: () => ipcRenderer.invoke("cog:start-ollama"),
   loadOllamaModel: (model) => ipcRenderer.invoke("cog:load-ollama-model", model),
   getApiBase: () => ipcRenderer.invoke("cog:get-api-base"),
@@ -21,7 +24,10 @@ contextBridge.exposeInMainWorld("cog", Object.freeze({
     channel.port1.onmessage = ({ data }) => {
       if (data.type === "event") onEvent(data.event, data.data);
       else if (data.type === "error") onEvent("error", data);
-      else if (data.type === "done") channel.port1.close();
+      else if (data.type === "done") {
+        channel.port1.close();
+        onEvent("end");
+      }
     };
     channel.port1.start();
     ipcRenderer.postMessage("cog:stream", {

@@ -26,6 +26,7 @@ class CompileRequest:
     reserve_output_tokens: int
     compiler_version: str = "m6.0.0"
     current_user_images: Sequence[ChatImage] = ()
+    tool_results: str = ""
 
 
 class TokenCounter(Protocol):

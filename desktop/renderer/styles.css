@@ -136,9 +136,10 @@ h1 { margin: 6px 0 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em;
 }
 .composer button:hover { background: #5b426f; }
 .composer button:disabled { opacity: .5; cursor: wait; }
-.composer-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.composer-tools button { padding: 4px 9px; border: 1px solid #44384e; background: #241d2c; color: var(--text); }
-.composer-tools button:hover { background: #392d47; }
+.workspace-access { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 11px; color: var(--muted); }
+.workspace-access button { padding: 4px 8px; }
+.chat-retry { margin: 0 0 6px; }
+#tool-approval-detail { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; margin: 0; }
 .composer.image-drop-active { border-color: #bd9bd7; box-shadow: 0 0 0 1px #bd9bd7; }
 .chat-images { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 6px; list-style: none; }
 .chat-images li {

@@ -19,6 +19,7 @@ from cogplat.domain.chat import ChatRequest, ClaimExtractionRequest
 from cogplat.domain.context import ContextCompileError
 from cogplat.domain.memory import MemoryCreate, MemoryLifecycleUpdate
 from cogplat.domain.time import utc_now
+from cogplat.domain.tool_plan import ToolPlanRequest, ToolPlanResult
 from cogplat.domain.epistemic import (
     ClaimAssessmentCreate, ClaimCreate, ClaimRelationCreate, ClaimStatusCreate,
     EvidenceCreate, OpenQuestionCreate, OpenQuestionUpdate, SourceCreate,
@@ -38,6 +39,8 @@ from cogplat.services import chat as chat_service
 from cogplat.services import conversations as conversation_service
 from cogplat.services import memory as memory_service
 from cogplat.services import epistemic as epistemic_service
+from cogplat.services import remote_gate
+from cogplat.services import tool_plan as tool_plan_service
 from cogplat.services import workflows as workflow_service
 from cogplat.services import search as search_service
 from cogplat.services import web_tools
@@ -296,6 +299,48 @@ def create_app(
             ) from exc
 
     @app.post(
+        "/v1/branches/{branch_id}/tool-plan",
+        dependencies=[Depends(require_token)],
+        response_model=ToolPlanResult,
+        response_model_exclude_none=True,
+    )
+    async def post_tool_plan(
+        branch_id: str,
+        payload: ToolPlanRequest,
+        x_provider_api_key: str | None = Header(default=None, alias="X-Provider-API-Key"),
+    ) -> ToolPlanResult:
+        provider = app.state.providers.get(payload.provider)
+        if provider is None:
+            raise not_found("Provider not found.")
+        if provider.is_remote and not payload.allow_remote:
+            raise HTTPException(
+                status_code=403,
+                detail={
+                    "code": "remote_not_allowed",
+                    "message": "Remote transmission is disabled for this tool plan.",
+                },
+            )
+        connection = connect_db(app.state.database_path)
+        try:
+            return await tool_plan_service.propose_tools(
+                connection, branch_id, payload, provider, x_provider_api_key,
+            )
+        except LookupError as exc:
+            raise not_found(str(exc)) from exc
+        except remote_gate.RemoteNotAllowed as exc:
+            raise HTTPException(
+                status_code=403,
+                detail={"code": "remote_not_allowed", "message": str(exc)},
+            ) from exc
+        except tool_plan_service.ToolPlanUnavailable as exc:
+            raise HTTPException(
+                status_code=502,
+                detail={"code": "tool_plan_unavailable", "message": str(exc)},
+            ) from exc
+        finally:
+            connection.close()
+
+    @app.post(
         "/v1/branches/{branch_id}/chat",
         dependencies=[Depends(require_token)],
     )
@@ -323,6 +368,7 @@ def create_app(
                 run, initial_state = workflow_service.start_chat(
                     connection, branch_id, payload.content, payload.provider,
                     payload.model, payload.allow_remote, images=payload.images,
+                    tool_results=payload.tool_results,
                 )
             except LookupError as exc:
                 connection.close()
@@ -360,6 +406,7 @@ def create_app(
                 provider.label,
                 provider.is_remote,
                 images=payload.images,
+                tool_results=payload.tool_results,
             )
         except chat_service.ResourceNotFound as exc:
             connection.close()

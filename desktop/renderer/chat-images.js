@@ -1,3 +1,5 @@
+import { readSelectedTextFile } from "./chat-tools.js";
+
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
@@ -33,7 +35,7 @@ export async function readChatImage(file) {
   return { name: file.name, size: bytes.length, media_type, data: btoa(binary) };
 }
 
-export function bindChatImages({ panel, composer, picker, attach, previews, status, remote, getProvider, canAttach }) {
+export function bindChatImages({ panel, composer, input, previews, status, remote, getProvider, canAttach, grantWorkspace }) {
   let images = [];
   let revision = 0;
   let loading = false;
@@ -42,7 +44,7 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
   function updateProvider() {
     const provider = getProvider();
     remote.hidden = !images.length || !provider?.is_remote;
-    remote.textContent = remote.hidden ? "" : `Images will be sent to ${provider.label}.`;
+    remote.textContent = remote.hidden ? "" : `Attachments will be sent to ${provider.label}.`;
   }
 
   function render() {
@@ -52,7 +54,6 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
       const item = document.createElement("li");
       const thumbnail = document.createElement("img");
       thumbnail.alt = "";
-      thumbnail.src = `data:${image.media_type};base64,${image.data}`;
       const name = document.createElement("span");
       name.textContent = image.name;
       name.title = image.name;
@@ -64,9 +65,13 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
         images = images.filter((attached) => attached !== image);
         if (!loading) status.textContent = "";
         render();
-        (previews.querySelector("button") ?? attach).focus();
+        (previews.querySelector("button") ?? input).focus();
       });
-      item.append(thumbnail, name, remove);
+      if (image.media_type) {
+        thumbnail.src = `data:${image.media_type};base64,${image.data}`;
+        item.append(thumbnail);
+      }
+      item.append(name, remove);
       previews.append(item);
     }
     updateProvider();
@@ -81,24 +86,29 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
     revision += 1;
     loading = false;
     images = [];
-    attach.disabled = false;
-    picker.value = "";
     status.textContent = "";
     endDrag();
     render();
   }
 
-  async function addFiles(files) {
-    if (!canAttach() || !files.length || loading) return;
+  async function addFiles(files, folder) {
+    if (!canAttach() || (!files.length && !folder) || loading) return;
     const currentRevision = revision;
     loading = true;
-    attach.disabled = true;
-    status.textContent = "Reading images…";
+    status.textContent = "Reading attachments…";
     const errors = [];
     try {
+      if (folder) {
+        try {
+          await grantWorkspace(folder);
+        } catch (error) {
+          errors.push(error.message);
+        }
+        if (currentRevision !== revision) return;
+      }
       for (const file of files) {
         if (images.length >= MAX_IMAGES) {
-          errors.push("Attach up to 4 images per message.");
+          errors.push("Attach up to 4 files per message.");
           break;
         }
         const usedBytes = images.reduce((total, image) => total + image.size, 0);
@@ -108,9 +118,16 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
         }
 
         try {
-          const image = await readChatImage(file);
+          const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+          const attachment = imageType(header) || file.type?.startsWith("image/")
+            ? await readChatImage(file)
+            : { name: file.name, size: 0, text: await readSelectedTextFile(file) };
           if (currentRevision !== revision) return;
-          images.push(image);
+          if (attachment.text && images.some((item) => item.text)) {
+            errors.push("Attach one text file per message.");
+          } else {
+            images.push(attachment);
+          }
         } catch (error) {
           if (currentRevision !== revision) return;
           errors.push(error.message);
@@ -119,7 +136,6 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
     } finally {
       if (currentRevision === revision) {
         loading = false;
-        attach.disabled = false;
         status.textContent = errors[0] ?? "";
         render();
       }
@@ -130,12 +146,6 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
     return event.dataTransfer?.types.includes("Files");
   }
 
-  attach.addEventListener("click", () => picker.click());
-  picker.addEventListener("change", () => {
-    const files = Array.from(picker.files);
-    picker.value = "";
-    void addFiles(files);
-  });
   panel.addEventListener("dragenter", (event) => {
     if (!isFileDrag(event)) return;
     event.preventDefault();
@@ -155,13 +165,27 @@ export function bindChatImages({ panel, composer, picker, attach, previews, stat
     if (!isFileDrag(event)) return;
     event.preventDefault();
     endDrag();
-    void addFiles(Array.from(event.dataTransfer.files));
+    const items = Array.from(event.dataTransfer.items ?? []).filter((item) => item.kind === "file");
+    if (!items.length) {
+      void addFiles(Array.from(event.dataTransfer.files));
+      return;
+    }
+    const files = [];
+    let folder;
+    for (const item of items) {
+      const file = item.getAsFile();
+      if (!file) continue;
+      if (item.webkitGetAsEntry?.()?.isDirectory) folder ??= file;
+      else files.push(file);
+    }
+    void addFiles(files, folder);
   });
 
   return {
     reset,
     updateProvider,
     get loading() { return loading; },
-    payload: () => images.map(({ media_type, data }) => ({ media_type, data })),
+    payload: () => images.filter((item) => item.media_type).map(({ media_type, data }) => ({ media_type, data })),
+    text: () => images.find((item) => item.text)?.text ?? "",
   };
 }

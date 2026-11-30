@@ -116,6 +116,17 @@
             <label class="setting-toggle"><input id="share-user-memory" type="checkbox"> Allow user memory in remote requests</label>
             <button type="button" id="save-sharing-settings" class="primary-button">Save sharing settings</button>
           </section>
+          <section class="settings-section">
+            <h3>Web search</h3>
+            <label class="settings-field">SearXNG server URL <input id="web-search-server" type="url" maxlength="2048" placeholder="http://localhost:8888"></label>
+            <p class="panel-note">Use a SearXNG server with JSON results enabled.</p>
+            <button id="save-web-search" type="button" class="primary-button">Save search server</button>
+            <p id="web-search-settings-status" class="record-meta" role="status"></p>
+          </section>
+          <section class="settings-section">
+            <h3>File Explorer</h3>
+            <button type="button" id="open-explorer-tool" class="secondary-button">Inspect an open window</button>
+          </section>
           <section class="settings-section"><h3>Local data</h3><p class="panel-note">Database, checkpoints, encrypted provider credentials, and other application data are stored in the operating system's application data directory.</p><code id="data-directory" class="data-path">Resolving…</code></section>
         </section>
 
@@ -128,51 +139,31 @@
         <section id="chat-panel" class="chat-panel" hidden>
           <div id="message-list" class="message-list" aria-live="polite"></div>
           <div id="chat-status" class="chat-status" role="status" aria-live="polite"></div>
+          <div id="chat-retry" class="chat-retry" hidden><button type="button" id="retry-chat" class="secondary-button">Retry</button></div>
           <form id="composer" class="composer">
-            <div class="composer-tools" aria-label="Chat tools">
-              <button type="button" id="attach-chat-image" title="Choose images or drop them into Chat">Attach image</button>
-              <button type="button" id="read-chat-file">Read file</button>
-              <button type="button" id="open-web-tools">Web</button>
-              <button type="button" id="open-explorer-tool">Explorer</button>
-              <input id="chat-file" type="file" hidden>
-              <input id="chat-image-picker" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+            <div id="workspace-access" class="workspace-access" hidden>
+              <span id="workspace-name"></span>
+              <button type="button" id="clear-workspace" class="secondary-button">Remove access</button>
             </div>
-            <ul id="chat-image-previews" class="chat-images" aria-label="Image attachments" hidden></ul>
+            <ul id="chat-image-previews" class="chat-images" aria-label="Attachments" hidden></ul>
             <div id="chat-image-status" class="chat-image-note" role="status"></div>
             <div id="chat-image-remote" class="chat-image-note" role="status" hidden></div>
             <textarea id="message-input" rows="3" maxlength="200000" placeholder="Write a message…"></textarea>
             <div class="composer-footer">
-              <span>Enter to send · Shift+Enter for a new line</span>
+              <span>Drop images, text files, or a workspace folder</span>
               <button id="send-button" type="submit">Send <span aria-hidden="true">↗</span></button>
             </div>
           </form>
         </section>
       </main>
     </div>
-    <dialog id="chat-tool-dialog" class="input-dialog" aria-labelledby="chat-tool-title">
-      <form id="chat-tool-form">
-        <h2 id="chat-tool-title">Web tools</h2>
-        <fieldset id="chat-web-fields" class="tool-fields">
-          <label for="chat-web-operation">Tool</label>
-          <select id="chat-web-operation">
-            <option value="page">Read a webpage</option>
-            <option value="search">Search the web</option>
-          </select>
-          <div id="chat-search-server-fields" class="tool-fields" hidden>
-            <label for="chat-search-server">SearXNG server URL</label>
-            <input id="chat-search-server" type="url" maxlength="2048" placeholder="http://localhost:8888">
-            <p class="record-meta tool-note">Use a SearXNG server with JSON results enabled.</p>
-          </div>
-          <label id="chat-web-query-label" for="chat-web-query">Webpage URL</label>
-          <input id="chat-web-query" type="url" maxlength="2048" placeholder="https://example.org" required>
-        </fieldset>
-        <p id="chat-tool-status" class="record-meta tool-note" role="status" hidden></p>
-        <label id="chat-tool-preview-label" for="chat-tool-preview" hidden>Preview before adding to your message</label>
-        <textarea id="chat-tool-preview" rows="8" readonly hidden></textarea>
+    <dialog id="tool-approval" class="input-dialog" aria-labelledby="tool-approval-title">
+      <form method="dialog">
+        <h2 id="tool-approval-title">Approve tool request</h2>
+        <pre id="tool-approval-detail"></pre>
         <div class="input-dialog-actions">
-          <button id="close-chat-tool" type="button" class="secondary-button">Close</button>
-          <button id="run-chat-tool" type="submit" class="primary-button">Read webpage</button>
-          <button id="add-chat-tool-result" type="button" class="primary-button" hidden>Add to message</button>
+          <button value="decline" class="secondary-button" autofocus>Cancel</button>
+          <button value="allow" class="primary-button">Allow</button>
         </div>
       </form>
     </dialog>

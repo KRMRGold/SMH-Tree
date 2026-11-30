@@ -74,6 +74,7 @@ class ChatRequest(BaseModel):
     model: str = Field(min_length=1, max_length=200)
     allow_remote: bool = False
     images: ChatImages = Field(default_factory=list)
+    tool_results: str = Field(default="", max_length=32000, repr=False)
 
 
 class ClaimExtractionRequest(BaseModel):

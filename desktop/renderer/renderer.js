@@ -1,5 +1,5 @@
 import { bindChatImages } from "./chat-images.js";
-import { bindChatTools } from "./chat-tools.js";
+import { collectToolResults, shouldPlanTools } from "./assisted-tools.js";
 import { bindExplorerTool } from "./explorer-tool.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -23,6 +23,8 @@ const elements = {
   composer: $("#composer"),
   messageInput: $("#message-input"),
   sendButton: $("#send-button"),
+  retryPanel: $("#chat-retry"),
+  retryButton: $("#retry-chat"),
 };
 
 const state = {
@@ -34,6 +36,10 @@ const state = {
   selectedBranchId: null,
   selectedProviderId: null,
   cancelStream: null,
+  failedChats: new Map(),
+  workflowsEnabled: true,
+  workspace: null,
+  workspaceRevision: 0,
   lastRunId: null,
   currentView: "chat",
   selectionSequence: 0,
@@ -46,14 +52,103 @@ const state = {
 const chatImages = bindChatImages({
   panel: elements.chatPanel,
   composer: elements.composer,
-  picker: $("#chat-image-picker"),
-  attach: $("#attach-chat-image"),
+  input: elements.messageInput,
   previews: $("#chat-image-previews"),
   status: $("#chat-image-status"),
   remote: $("#chat-image-remote"),
   getProvider: () => state.providers.find((provider) => provider.id === state.selectedProviderId),
-  canAttach: () => Boolean(state.selectedBranchId) && !elements.chatPanel.hidden,
+  canAttach: () => Boolean(state.selectedBranchId) && !elements.chatPanel.hidden && !elements.sendButton.disabled,
+  grantWorkspace: grantDroppedWorkspace,
 });
+
+const searchServerKey = "smh-tree.search-server";
+
+function readSearchServer() {
+  try {
+    return window.localStorage.getItem(searchServerKey) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function saveSearchServer() {
+  const input = $("#web-search-server");
+  const status = $("#web-search-settings-status");
+  const value = input.value.trim();
+  try {
+    if (value) {
+      const url = new URL(value);
+      if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+        throw new Error("invalid URL");
+      }
+      window.localStorage.setItem(searchServerKey, value);
+    } else {
+      window.localStorage.removeItem(searchServerKey);
+    }
+    status.textContent = value ? "Search server saved." : "Search server cleared.";
+  } catch {
+    status.textContent = "Enter a valid SearXNG base URL without credentials, a query, or a fragment.";
+  }
+}
+
+function showWorkspace() {
+  $("#workspace-access").hidden = !state.workspace;
+  $("#workspace-name").textContent = state.workspace ? "Workspace: " + state.workspace.name : "";
+}
+
+async function grantDroppedWorkspace(file) {
+  const revision = ++state.workspaceRevision;
+  const selection = state.selectionSequence;
+  const access = await window.cog.grantWorkspace(file);
+  if (!access) return;
+  if (revision !== state.workspaceRevision || selection !== state.selectionSequence) {
+    await window.cog.clearWorkspace(access.id);
+    return;
+  }
+  state.workspace = access;
+  showWorkspace();
+}
+
+async function clearWorkspaceAccess() {
+  state.workspaceRevision += 1;
+  const access = state.workspace;
+  state.workspace = null;
+  showWorkspace();
+  if (!access) return;
+  try {
+    await window.cog.clearWorkspace(access.id);
+  } catch (error) {
+    elements.chatStatus.textContent = error.message;
+  }
+}
+
+function confirmTool(request) {
+  if (["write_file", "create_folder"].includes(request.kind)) return true;
+  const menu = $("#tool-approval");
+  if (menu.open) return false;
+  const title = $("#tool-approval-title");
+  const detail = $("#tool-approval-detail");
+  if (request.kind === "web_search") {
+    title.textContent = "Send this search query?";
+    detail.textContent = request.query + "\n\nSearch server: " + request.serverUrl;
+  } else if (request.kind === "web_page") {
+    title.textContent = "Read this webpage?";
+    detail.textContent = request.url;
+  } else if (request.kind === "share_workspace") {
+    title.textContent = "Send this workspace result to " + request.model + "?";
+    detail.textContent = (request.action.path ?? ".") + "\n\n" + request.text;
+  } else {
+    return false;
+  }
+  menu.returnValue = "";
+  menu.showModal();
+  return new Promise((resolve) => {
+    menu.addEventListener("close", () => {
+      detail.textContent = "";
+      resolve(menu.returnValue === "allow");
+    }, { once: true });
+  });
+}
 
 function setConnectionStatus(message, stateName = "ready") {
   elements.status.textContent = message;
@@ -110,6 +205,19 @@ function appendMessage(role, content, participant = role, savedMessageId = null)
     extract.addEventListener("click", () => {
       void extractMessageClaims(savedMessageId, projectId, actions, extract, status);
     });
+    if (role === "user") {
+      const resend = addText(actions, "button", "secondary-button", "Resend");
+      resend.type = "button";
+      resend.title = "Put this message back in the composer";
+      resend.addEventListener("click", () => {
+        if (elements.messageInput.value.trim()) {
+          elements.chatStatus.textContent = "Clear the current draft before resending.";
+          return;
+        }
+        elements.messageInput.value = content;
+        elements.messageInput.focus();
+      });
+    }
     article.append(actions);
   }
   elements.messageList.append(article);
@@ -224,6 +332,7 @@ async function selectBranch(branchId) {
   state.memoryRequestSequence += 1;
   state.selectedBranchId = branchId;
   state.lastRunId = null;
+  refreshChatRetry();
   await loadMessages(branchId, selectionSequence);
   if (selectionSequence !== state.selectionSequence) return;
   renderConversations();
@@ -417,6 +526,7 @@ async function createProject() {
     body: { name: name.trim(), description: null },
   });
   chatImages.reset();
+  void clearWorkspaceAccess();
   state.selectedConversationId = null;
   state.selectedBranchId = null;
   state.branches = [];
@@ -442,69 +552,158 @@ async function createConversation() {
 
 async function sendMessage(event) {
   event.preventDefault();
+  const branchId = state.selectedBranchId;
   const provider = state.providers.find((item) => item.id === state.selectedProviderId);
-  if (!state.selectedBranchId || !provider || elements.sendButton.disabled) return;
+  if (!branchId || !provider || elements.sendButton.disabled) return;
   if (chatImages.loading) {
-    elements.chatStatus.textContent = "Wait for the images to finish loading.";
+    elements.chatStatus.textContent = "Wait for the attachments to finish loading.";
     return;
   }
   const images = chatImages.payload();
-  let content = elements.messageInput.value.trim();
+  const attachedText = chatImages.text();
+  const draft = elements.messageInput.value;
+  let content = draft.trim();
   if (!content) {
-    if (!images.length) return;
-    content = images.length === 1 ? "Describe the attached image." : "Describe the attached images.";
+    if (!images.length && !attachedText) return;
+    if (attachedText) content = "Summarize the attached material.";
+    else content = images.length === 1 ? "Describe the attached image." : "Describe the attached images.";
   }
 
   const model = selectedModel();
   if (!model) {
-    elements.chatStatus.textContent = "Enter a model name before sending.";
+    elements.chatStatus.textContent = "Choose a model before sending.";
     return;
   }
 
-  const branchId = state.selectedBranchId;
-  elements.messageInput.value = "";
+  const selection = state.selectionSequence;
+  const workspace = state.workspace;
+  const isCurrent = () => state.selectionSequence === selection &&
+    state.selectedBranchId === branchId && state.workspace === workspace &&
+    state.selectedProviderId === provider.id && selectedModel() === model;
+  const notify = (message) => {
+    if (isCurrent()) elements.chatStatus.textContent = message;
+  };
+  const body = {
+    content,
+    provider: provider.id,
+    model,
+    allow_remote: Boolean(provider.is_remote),
+    ...(images.length ? { images } : {}),
+  };
+  elements.sendButton.disabled = true;
+  let outcomes = [];
+  try {
+    if (shouldPlanTools(content, Boolean(workspace))) {
+      const results = await collectToolResults({
+        content, branchId, providerId: provider.id, model, isRemote: Boolean(provider.is_remote),
+        allowRemote: body.allow_remote, hasWorkspace: Boolean(workspace),
+        searchServerUrl: readSearchServer(),
+        api, isCurrent, notify, confirm: confirmTool,
+        runWorkspace: (action) => window.cog.runWorkspace(workspace?.id, action),
+      });
+      if (results) outcomes = JSON.parse(results).outcomes;
+    } else if (!workspace && shouldPlanTools(content, true)) {
+      outcomes.push({ status: "blocked", text: "Drop a folder into Chat to use workspace file tools." });
+    }
+    if (!isCurrent()) {
+      elements.sendButton.disabled = false;
+      refreshChatRetry();
+      return;
+    }
+  } catch {
+    elements.sendButton.disabled = false;
+    notify("Could not prepare the requested tools. Try sending again.");
+    refreshChatRetry();
+    return;
+  }
+
+  if (attachedText) outcomes.push({ kind: "attached_file", status: "ok", text: attachedText });
+  if (outcomes.length) body.tool_results = JSON.stringify({ outcomes });
+  if (elements.messageInput.value === draft) elements.messageInput.value = "";
   chatImages.reset();
+  state.failedChats.delete(branchId);
   appendMessage("user", content, "You");
-  const assistantBody = appendMessage("assistant", "", "Assistant");
+  const attempt = { branchId, providerId: provider.id, model, body, runId: null };
+  beginChatStream(attempt, false);
+}
+
+function refreshChatRetry() {
+  const attempt = state.failedChats.get(state.selectedBranchId);
+  elements.retryPanel.hidden = !attempt;
+  elements.retryButton.disabled = elements.sendButton.disabled;
+  if (attempt) elements.retryButton.title = "Retry with " + attempt.model;
+}
+
+function retryFailedChat() {
+  const attempt = state.failedChats.get(state.selectedBranchId);
+  if (!attempt || elements.sendButton.disabled) return;
+  beginChatStream(attempt, Boolean(attempt.runId && state.workflowsEnabled));
+}
+
+function beginChatStream(attempt, resume) {
+  const { branchId, providerId, body } = attempt;
+  const selection = state.selectionSequence;
+  const currentBranch = () => state.selectedBranchId === branchId;
+  const currentView = () => currentBranch() && state.selectionSequence === selection;
+  if (attempt.assistantBody && elements.messageList.contains(attempt.assistantBody)) {
+    attempt.assistantBody.textContent = "";
+  } else {
+    attempt.assistantBody = appendMessage("assistant", "", "Assistant");
+  }
+  const assistantBody = attempt.assistantBody;
   scrollChatToBottom();
   elements.sendButton.disabled = true;
-  elements.chatStatus.textContent = "Generating…";
+  refreshChatRetry();
+  elements.chatStatus.textContent = resume ? "Retrying…" : "Generating…";
 
-  state.cancelStream = window.cog.stream(
-    `/v1/branches/${encodeURIComponent(branchId)}/chat`,
-    {
-      method: "POST",
-      providerId: provider.id,
-      body: {
-        content,
-        provider: provider.id,
-        model,
-        allow_remote: Boolean(provider.is_remote),
-        ...(images.length ? { images } : {}),
-      },
-    },
-    async (eventName, data) => {
-      if (eventName === "token") {
-        const followLatest = elements.messageList.contains(assistantBody) && isChatNearBottom();
-        assistantBody.textContent += data.token ?? "";
-        if (followLatest) scrollChatToBottom();
-      } else if (eventName === "done") {
-        if (state.selectedBranchId === branchId) state.lastRunId = data.run_id ?? state.lastRunId;
-        elements.chatStatus.textContent = "Response complete.";
-        state.cancelStream = null;
-        elements.sendButton.disabled = false;
-        if (state.selectedBranchId === branchId) {
+  const path = resume
+    ? "/v1/runs/" + encodeURIComponent(attempt.runId) + "/resume"
+    : "/v1/branches/" + encodeURIComponent(branchId) + "/chat";
+  let finished = false;
+  async function handle(eventName, data) {
+    if (finished) return;
+    if (data?.run_id) attempt.runId = data.run_id;
+    if (eventName === "token") {
+      const followLatest = elements.messageList.contains(assistantBody) && isChatNearBottom();
+      assistantBody.textContent += data.token ?? "";
+      if (followLatest) scrollChatToBottom();
+      return;
+    }
+    if (!["done", "error", "end"].includes(eventName)) return;
+
+    finished = true;
+    state.cancelStream = null;
+    try {
+      if (eventName === "done") {
+        state.failedChats.delete(branchId);
+        if (currentBranch()) {
+          state.lastRunId = attempt.runId ?? state.lastRunId;
+          elements.chatStatus.textContent = "Response complete.";
           await loadMessages(branchId, state.selectionSequence, { preserveScroll: true });
           if (state.currentView === "context") await loadContext();
         }
-      } else if (eventName === "error") {
-        const message = data?.message ?? data?.data?.error?.message ?? "The provider request failed.";
-        elements.chatStatus.textContent = message;
-        state.cancelStream = null;
-        elements.sendButton.disabled = false;
+      } else {
+        const message = data?.message ?? data?.data?.error?.message ?? "The response ended before it completed.";
+        state.failedChats.set(branchId, attempt);
+        if (currentView()) elements.chatStatus.textContent = message.includes("HTTP 429")
+          ? "The provider is limiting requests. Wait before retrying."
+          : message;
       }
-    },
-  );
+    } catch (error) {
+      if (currentBranch()) elements.chatStatus.textContent = error.message;
+    } finally {
+      elements.sendButton.disabled = false;
+      refreshChatRetry();
+    }
+  }
+
+  try {
+    state.cancelStream = window.cog.stream(path, {
+      method: "POST", providerId, ...(resume ? {} : { body }),
+    }, handle);
+  } catch {
+    void handle("error", { message: "Could not connect to the local backend." });
+  }
 }
 
 
@@ -527,6 +726,7 @@ function switchView(name) {
     panel.hidden = key !== name || (key === "chat" && !state.selectedConversationId);
   }
   elements.emptyState.hidden = name !== "chat" || Boolean(state.selectedConversationId);
+  if (name === "chat") refreshChatRetry();
   if (name === "context") void loadContext().catch(showPanelError);
   if (name === "memory") void loadMemory().catch(showPanelError);
   if (name === "claims") void loadClaims().catch(showPanelError);
@@ -1189,6 +1389,7 @@ async function saveSharingSettings() {
 async function initialize() {
   try {
     const health = await api("/v1/health");
+    state.workflowsEnabled = health.capabilities?.workflows !== false;
     setConnectionStatus(`Connected · backend ${health.version}`);
     await loadProjects();
     await loadConversations();
@@ -1205,6 +1406,7 @@ elements.projectSelect.addEventListener("change", async () => {
   state.lastRunId = null;
   state.selectedProjectId = elements.projectSelect.value;
   chatImages.reset();
+  void clearWorkspaceAccess();
   state.selectedConversationId = null;
   state.selectedBranchId = null;
   state.branches = [];
@@ -1223,11 +1425,10 @@ elements.newConversation.addEventListener("click", () => void createConversation
   elements.chatStatus.textContent = error.message;
 }));
 elements.providerSelect.addEventListener("change", () => void selectProvider(elements.providerSelect.value));
-bindChatTools({
-  messageInput: elements.messageInput,
-  api,
-  getSelectionSequence: () => state.selectionSequence,
-});
+elements.retryButton.addEventListener("click", retryFailedChat);
+$("#clear-workspace").addEventListener("click", () => void clearWorkspaceAccess());
+$("#web-search-server").value = readSearchServer();
+$("#save-web-search").addEventListener("click", saveSearchServer);
 bindExplorerTool({
   messageInput: elements.messageInput,
   getSelectionSequence: () => state.selectionSequence,

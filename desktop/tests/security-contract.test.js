@@ -27,7 +27,7 @@ test("Electron window keeps renderer isolation and navigation restrictions enabl
 test("renderer has no direct Node access and renders message text without HTML injection", async () => {
   const preload = await read("preload/preload.js");
   const renderer = await read("renderer/renderer.js");
-  assert.match(preload, /const\s*\{\s*contextBridge\s*,\s*ipcRenderer\s*\}\s*=\s*require\("electron"\)/);
+  assert.match(preload, /const\s*\{\s*contextBridge\s*,\s*ipcRenderer\s*,\s*webUtils\s*\}\s*=\s*require\("electron"\)/);
   assert.match(preload, /contextBridge\.exposeInMainWorld\("cog"/);
   assert.doesNotMatch(renderer, /\brequire\s*\(|\bprocess\b/);
   assert.doesNotMatch(renderer, /\.innerHTML\b/);
@@ -44,7 +44,7 @@ test("chat defaults to local and authorizes remote turns only after provider sel
   const requests = [];
   const options = [];
   let images = [];
-  const state = { selectedProviderId: null, selectedBranchId: "branch" };
+  const state = { selectedProviderId: null, selectedBranchId: "branch", failedChats: new Map() };
   const elements = {
     providerSelect: {
       replaceChildren: () => { options.length = 0; },
@@ -53,6 +53,9 @@ test("chat defaults to local and authorizes remote turns only after provider sel
     messageInput: { value: "hello" },
     chatStatus: {},
     sendButton: {},
+    retryPanel: {},
+    retryButton: {},
+    messageList: { contains: () => true },
   };
   let providers = [remote];
   const context = {
@@ -61,7 +64,8 @@ test("chat defaults to local and authorizes remote turns only after provider sel
     makeOption: (value, label) => ({ value, label }),
     selectProvider: async (id) => { state.selectedProviderId = id; },
     selectedModel: () => "test-model",
-    chatImages: { payload: () => images, reset: () => { images = []; } },
+    shouldPlanTools: () => false,
+    chatImages: { text: () => "", payload: () => images, reset: () => { images = []; } },
     appendMessage: () => ({}),
     scrollChatToBottom: () => {},
     window: { cog: { stream: (_path, request) => requests.push(request) } },
@@ -123,17 +127,20 @@ test("sending follows the live reply and lets the reader scroll up", async () =>
       list.scrollHeight += 100;
     },
   };
-  const elements = { messageInput: { value: "Hello" }, messageList: list, sendButton: {}, chatStatus: {} };
+  const elements = { messageInput: { value: "Hello" }, messageList: list, sendButton: {}, chatStatus: {}, retryPanel: {}, retryButton: {} };
   const state = {
     selectedBranchId: "branch",
     selectionSequence: 1,
+    failedChats: new Map(),
+    workflowsEnabled: true,
     selectedProviderId: "ollama",
     providers: [{ id: "ollama", is_remote: false }],
   };
   const context = {
     elements, state,
     selectedModel: () => "tiny",
-    chatImages: { payload: () => [], reset: () => {} },
+    shouldPlanTools: () => false,
+    chatImages: { text: () => "", payload: () => [], reset: () => {} },
     api: async () => ({ items: Array.from({ length: 5 }, () => ({ role: "user", content: "Hello" })) }),
     appendMessage: (role) => {
       list.scrollHeight += 100;
@@ -160,6 +167,60 @@ test("sending follows the live reply and lets the reader scroll up", async () =>
   assert.equal(list.scrollTop, 150);
 });
 
+test("retry resumes a failed chat and keeps workspace actions out of the retry", async () => {
+  const renderer = await read("renderer/renderer.js");
+  const requests = [];
+  let plans = 0;
+  const bodies = new Set();
+  const state = {
+    selectedBranchId: "branch",
+    selectionSequence: 1,
+    selectedProviderId: "ollama",
+    providers: [{ id: "ollama", is_remote: false }],
+    workspace: { id: "workspace" },
+    failedChats: new Map(),
+    workflowsEnabled: true,
+  };
+  const elements = {
+    messageInput: { value: "Write a file named notes.txt" },
+    messageList: { contains: (body) => bodies.has(body) },
+    sendButton: {}, chatStatus: {}, retryPanel: {}, retryButton: {},
+  };
+  const context = {
+    state, elements, selectedModel: () => "tiny",
+    chatImages: { payload: () => [], text: () => "", reset: () => {} },
+    shouldPlanTools: () => true,
+    collectToolResults: async () => {
+      plans += 1;
+      return JSON.stringify({ outcomes: [{ kind: "write_file", status: "ok" }] });
+    },
+    readSearchServer: () => "",
+    api: () => {}, confirmTool: () => {},
+    appendMessage: () => {
+      const body = {};
+      bodies.add(body);
+      return body;
+    },
+    scrollChatToBottom: () => {},
+    window: { cog: { stream: (path, request, emit) => { requests.push({ path, request, emit }); } } },
+  };
+  const sendCode = renderer.slice(renderer.indexOf("async function sendMessage("), renderer.indexOf("const views ="));
+  runInNewContext(sendCode, context);
+
+  await context.sendMessage({ preventDefault() {} });
+  assert.equal(plans, 1);
+  assert.match(requests[0].request.body.tool_results, /write_file/);
+  await requests[0].emit("error", { run_id: "original-run", message: "Provider returned HTTP 429." });
+  assert.equal(elements.retryPanel.hidden, false);
+  assert.match(elements.chatStatus.textContent, /Wait before retrying/);
+
+  context.retryFailedChat();
+  assert.equal(requests[1].path, "/v1/runs/original-run/resume");
+  assert.equal(requests[1].request.body, undefined);
+  assert.equal(plans, 1);
+  assert.equal(bodies.size, 2);
+});
+
 test("image attachments detect bytes, enforce size, and reject renamed SVG files", async () => {
   const bytes = Buffer.from(pngData, "base64");
   const png = new File([bytes], "photo.png");
@@ -181,7 +242,8 @@ test("image attachments detect bytes, enforce size, and reject renamed SVG files
 
 test("selected file text is previewable, bounded, and rejects binary data", async () => {
   const html = await read("renderer/index.html");
-  assert.match(html, /<input id="chat-file" type="file"/);
+  assert.match(html, /Drop images, text files, or a workspace folder/);
+  assert.doesNotMatch(html, /id="(?:attach-chat-image|read-chat-file|open-web-tools)"/);
   const fixture = new File(["local reference"], "note.txt");
   assert.equal(await readSelectedTextFile(fixture), "File: note.txt\n\nlocal reference");
   const oversized = new File(["a".repeat(11_999), "🌻", "b"], "long.txt");

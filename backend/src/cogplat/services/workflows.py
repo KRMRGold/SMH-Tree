@@ -45,6 +45,7 @@ class ChatState(TypedDict, total=False):
     model: str
     allow_remote: bool
     images: list[dict[str, str]]
+    tool_results: str
     messages: list[dict[str, object]]
     context_source_refs: list[str]
     provider_step_id: str
@@ -80,7 +81,7 @@ class ExtractState(TypedDict, total=False):
 def start_chat(
     connection: sqlite3.Connection, branch_id: str, content: str,
     provider_id: str, model: str, allow_remote: bool,
-    *, images: Sequence[ChatImage] = (),
+    *, images: Sequence[ChatImage] = (), tool_results: str = "",
 ) -> tuple[dict[str, object], ChatState]:
     """Create durable user/run records; context compilation is the graph's first node."""
     branch = conversation_repo.get_branch(connection, branch_id)
@@ -108,6 +109,8 @@ def start_chat(
     }
     if images:
         state["images"] = [image.model_dump() for image in images]
+    if tool_results:
+        state["tool_results"] = tool_results
     return run, state
 
 
@@ -136,6 +139,7 @@ def build_chat_graph(
                 max_input_tokens=max_input_tokens,
                 reserve_output_tokens=reserve_output_tokens,
                 current_user_images=[ChatImage.model_validate(image) for image in state.get("images", [])],
+                tool_results=state.get("tool_results", ""),
             ),
         )
         packet_data = packet.to_dict()
