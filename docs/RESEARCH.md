@@ -16,7 +16,6 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 | Coding-agent harnesses | [Aider](https://github.com/Aider-AI/aider), [OpenHands](https://github.com/All-Hands-AI/OpenHands), [Cline](https://github.com/cline/cline), [SWE-agent](https://github.com/SWE-agent/SWE-agent) | Reusable coding-agent backends, editing, execution and verification |
 | Repository intelligence | [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) | Repository maps, syntax-aware context and semantic navigation |
 | Execution environments | [Dev Containers](https://containers.dev/), [Docker](https://docs.docker.com/) | Environment discovery, reproducibility and isolation evaluation |
-| Agent harness architecture | [NotebookLM research report](../Research_report_AI_Agent_Harnesses_Architecture__MCP_Integra.md) | Harness boundaries, execution, context, MCP and guardrails |
 
 ## Detailed reading
 
