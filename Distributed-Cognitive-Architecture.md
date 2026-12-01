@@ -29,6 +29,11 @@ Expose discovery evidence through the context inspector and preserve user decisi
 
 ## 1. Vision
 
+**Primary practical objective — a durable personal AI development environment.** SMH-Tree should provide a Codex-like workflow for sustained software and creative projects without depending on one proprietary agent runtime, model, subscription, or cloud provider. Own project continuity, context compilation, task decomposition, provider selection, authorized local execution, verification and recovery; reuse existing coding agents, harnesses, protocols, libraries and sandboxing systems wherever they satisfy the requirements. Prefer accessible no-cost routes where available, without assuming permanent free access. The broader distributed cognitive architecture is a longer-term vision, not a prerequisite for practical usefulness.
+
+Prioritize a minimal end-to-end development loop: inspect project state, compile fresh scoped context, request model assistance, validate proposed operations, execute authorized changes in an isolated local environment, run checks, record evidence and checkpoint. Keep provider-native integrations (such as ChatGPT's GitHub connection) distinct from independently managed local tools. Evaluate existing implementations such as OpenHands, Aider, Cline and SWE-agent before duplicating their capabilities; these are research candidates, not adopted dependencies. Add complexity only when demonstrated needs justify it. Preserve existing MVP acceptance scope; this is a design direction for subsequent work.
+
+
 Build a modular, distributed cognitive architecture that allows multiple AI models, agents, knowledge systems, and applications to work together as a persistent, interconnected system.
 
 The goal is to create something that behaves more like a continuously developing cognitive network than a single chatbot.
@@ -1028,6 +1033,9 @@ Record requested and effective reasoning settings where exposed, actual model/ru
 Suggested sequence: capability discovery and profiling; reproducible local evaluation; explicit compute presets; bounded adaptive routing only if measurements show a benefit. Preserve model independence and existing acceptance scope (M0–M10). No particular model or inference runtime is required by this proposal.
 
 ### 16.13 Browser-assisted inference and MCP orchestration (proposed)
+
+**Browser interaction adapter.** A user submits a task in SMH-Tree; the orchestrator may propose delegating an inference or research step to an authorized browser agent. Where supported and permitted, the agent opens the service's normal graphical interface, submits the scoped prompt, waits for the response and returns the visible result to SMH-Tree. This is a GUI interaction path distinct from an API adapter (including OpenRouter). Candidate services include ChatGPT, Claude, Gemini, NotebookLM and DeepSeek. Ask for applicable approval before external transfer or browser actions; expose the destination, relevant data and purpose. Human-assisted transfer remains a first-class fallback. Do not use browser interaction to evade service limits, access controls or automation restrictions. Pause when limits are reached and preserve state for an authorized alternative. Treat returned content as untrusted proposals, not executable commands; local execution remains separately authorized, sandboxed and verified.
+
 
 Support lightweight local orchestration with remote inference through authorized browser interfaces, APIs or optional local models. Browser provider adapters may support ChatGPT, Claude, Gemini and other services only after checking current interface support, automation permissions and usage limits. Human-assisted prompt/result transfer is a fallback where permitted; do not bypass access controls, rate limits or provider restrictions.
 
