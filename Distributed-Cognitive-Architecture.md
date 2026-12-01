@@ -10,7 +10,7 @@ This document owns long-term design and research proposals. [Build-spec.md](Buil
 | Knowledge and memory | Graphs, provenance, claims, evidence, contradictions, consolidation | 3.1, 4, 5, 6.2 |
 | Context engineering | Discovery, retrieval, scoping, compilation and budgets | Contextual discovery, 6 |
 | Cognitive orchestration | Task state, skills, MCP, capabilities, decomposition, feedback loops | 3.2–3.3, 7.1–7.9, 8 |
-| Model intelligence | Adaptation, specialist models, resource-aware inference | 7.7, 9, 16.11–16.12 |
+| Model intelligence | Adaptation, specialist models, resource-aware inference | 7.7, 9, 16.11–16.13 |
 | Human interaction | Branches, shared attention, direct manipulation and application control | 4.1, 7.10, 11 |
 | Observability and evaluation | Execution provenance, Context Lab, experiments and verification | 7.11, 7.13 |
 | Infrastructure and security | Permissions, execution boundaries, storage, providers and deployment | 7.12, 12, 16 |
@@ -240,6 +240,10 @@ Potential inputs include system instructions, relevant user preferences, project
 The compiler should respect context limits, permissions, relevance, and information provenance. Different models may require different context formats.
 
 Mimir-0's priority-budgeted context assembly and context introspection are useful reference mechanisms: record requested, admitted, truncated and excluded sections, with source, age, scope and selection reasons. Evaluate evidence-sufficiency warnings and clarification when retrieval is thin, without treating a retrieval score as proof of correctness. Expose these records through the existing Context Lab (section 7.13).
+
+#### Per-inference context reconstruction (architectural invariant)
+
+Persistent memory, reconstructed context, replaceable inference. Every model invocation—including user turns, agent subtasks, tool-result continuations, retries, background tasks and provider handoffs—must independently discover, scrub, budget and compile a scoped context packet before inference. Exclude irrelevant, redundant, stale, unauthorized and unnecessarily sensitive information; retain canonical sources and memory unchanged. Record packet provenance, inclusion/exclusion reasons, transformations, provider/model and results. Reconstruct or edit packets for replay subject to current permissions; replay does not guarantee identical outputs. Provider sessions and caches may be reused when beneficial, but are not authoritative memory. Distinguish submitted context from opaque provider-managed history; do not claim complete isolation or visibility when unsupported. This is a target architecture invariant, not evidence of current implementation.
 
 ### 6.2 Memory Maintenance
 
@@ -598,6 +602,8 @@ Suggested post-MVP sequence: extend existing context snapshots and execution pro
 
 Cross-references: [Application Property Inspector](https://github.com/KRMRGold/Meta-Modules/blob/main/modules/application-property-inspector.md) for reusable property contracts; [Cloud AI Roadmap](https://github.com/KRMRGold/Meta-Modules/blob/main/roadmaps/SMH-Tree-Cloud-AI-Roadmap.md) for prior-art study, evaluation and portfolio learning. Study observability tools and interactive debuggers before building replacements.
 
+Context Lab should expose each inference packet and its scrubbing decisions, allow authorized comparison, editing and replay, and correlate tool results and provider handoffs with execution graph events. Treat remote transmission and replay as new permission checks; redact sensitive audit material.
+
 ## 8. Cognitive Network
 
 The architecture should support specialized agents rather than relying on one model to perform every task.
@@ -767,6 +773,8 @@ Development should proceed incrementally, validating the architecture before int
 10. **Transparency:** The system can explain its conclusions and uncertainty.
 11. **Extensibility:** New applications, agents, and services can be integrated without redesigning the entire platform.
 12. **Practical reuse:** Existing solutions should be adopted when they solve a problem adequately.
+
+**Persistent memory, reconstructed context, replaceable inference:** enforce the per-inference context invariant in section 6.1 across every execution path.
 
 ## 15. Open Questions
 
@@ -1018,6 +1026,16 @@ Post-MVP implementation candidates:
 Record requested and effective reasoning settings where exposed, actual model/runtime version, quantization, latency, peak RAM/VRAM, task success, tool-call validity, instruction adherence, and factual reliability. Compare quality against resource cost on representative SMH-Tree workloads, including context retrieval, branch continuity, structured tool calls, and verification. Do not equate longer reasoning with better answers or claim access to hidden internal reasoning.
 
 Suggested sequence: capability discovery and profiling; reproducible local evaluation; explicit compute presets; bounded adaptive routing only if measurements show a benefit. Preserve model independence and existing acceptance scope (M0–M10). No particular model or inference runtime is required by this proposal.
+
+### 16.13 Browser-assisted inference and MCP orchestration (proposed)
+
+Support lightweight local orchestration with remote inference through authorized browser interfaces, APIs or optional local models. Browser provider adapters may support ChatGPT, Claude, Gemini and other services only after checking current interface support, automation permissions and usage limits. Human-assisted prompt/result transfer is a fallback where permitted; do not bypass access controls, rate limits or provider restrictions.
+
+SMH-Tree owns conversation trees, task state, context compilation and the MCP host. A model may propose structured tool calls from an authorized capability catalog; validate schemas, enforce scoped permissions and obtain required approval before execution. Return minimized tool results through the next independently reconstructed context packet (section 6.1). Provider-native integrations may coexist with local MCP tools, but their actual capabilities and visibility must be recorded separately. Treat browser content and model outputs as untrusted; isolate credentials and sessions, minimize external transmission, and never grant arbitrary shell or filesystem access.
+
+Prefer free supported routes, then user-approved alternatives; never silently incur charges. Respect quotas, pause or request user input when limits are reached, and preserve checkpoints for session recovery and authorized provider handoff. Record latency, failures, tool calls, context transfers, cost estimates and known visibility gaps in the execution graph and Context Lab. Candidate prior art for later evaluation includes Playwright, Browser Use, Stagehand, browser extensions, Native Messaging and the MCP SDK; no compatibility or adoption is asserted.
+
+Start with human-assisted transfer and a read-only MCP demonstration, then evaluate authorized adapters against representative tasks, context isolation, malformed tool calls, prompt injection, session interruptions and cost controls. Keep existing MVP acceptance scope unchanged; this is a future research/design direction.
 
 ## 17. Overall Direction
 
