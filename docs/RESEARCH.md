@@ -13,6 +13,11 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 | Observability and evaluation | [Arize Phoenix](https://github.com/Arize-ai/phoenix) | Traces, evaluation and debugging |
 | Infrastructure and security | [Cloud AI Roadmap](https://github.com/KRMRGold/Meta-Modules/blob/main/roadmaps/SMH-Tree-Cloud-AI-Roadmap.md) | Local/cloud experiments, infrastructure and learning |
 
+| Coding-agent harnesses | [Aider](https://github.com/Aider-AI/aider), [OpenHands](https://github.com/All-Hands-AI/OpenHands), [Cline](https://github.com/cline/cline), [SWE-agent](https://github.com/SWE-agent/SWE-agent) | Reusable coding-agent backends, editing, execution and verification |
+| Repository intelligence | [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) | Repository maps, syntax-aware context and semantic navigation |
+| Execution environments | [Dev Containers](https://containers.dev/), [Docker](https://docs.docker.com/) | Environment discovery, reproducibility and isolation evaluation |
+| Agent harness architecture | [NotebookLM research report](../Research_report_AI_Agent_Harnesses_Architecture__MCP_Integra.md) | Harness boundaries, execution, context, MCP and guardrails |
+
 ## Detailed reading
 
 - Mimir-0: [design](https://github.com/gurgon-ai/mimir-0/blob/main/DESIGN.md), [field notes](https://github.com/gurgon-ai/mimir-0/blob/main/research/field_notes_local_model_cognition.md), [extensibility](https://github.com/gurgon-ai/mimir-0/blob/main/docs/EXTENSIBILITY.md), [API](https://github.com/gurgon-ai/mimir-0/blob/main/docs/API.md).
