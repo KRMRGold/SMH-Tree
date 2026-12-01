@@ -1045,6 +1045,18 @@ Prefer free supported routes, then user-approved alternatives; never silently in
 
 Start with human-assisted transfer and a read-only MCP demonstration, then evaluate authorized adapters against representative tasks, context isolation, malformed tool calls, prompt injection, session interruptions and cost controls. Keep existing MVP acceptance scope unchanged; this is a future research/design direction.
 
+### 16.14 Practical coding-agent integration and progressive autonomy (proposed)
+
+Extend the existing context compiler, capability registry, routers and Execution Manager rather than creating parallel subsystems. Evaluate reusable coding-agent backends (Aider, OpenHands, Cline, SWE-agent) through supported interfaces before implementing equivalents. Research repository maps and syntax-aware indexing (Tree-sitter), semantic navigation (Language Server Protocol), patch-based editing, structured terminal/build/test feedback, environment discovery (Dev Containers/Docker), reversible changes and context compression. Prefer established primitives and measure compatibility, resource consumption and reliability before adoption.
+
+Extend existing provider metadata with interaction routes, model and context capabilities, native tool access, cost and quota information, permissions, availability and known visibility limitations. Treat changing provider information as dated observations rather than guarantees. Preserve authorized manual handoff when automated routes are unavailable.
+
+Use the existing context packet and persistent task state to produce portable handoffs: objective, acceptance criteria, relevant files and revisions, prior attempts/errors, applicable instructions, authorized capabilities, remaining work and verification requirements. Recompile and scrub for each destination; never transfer secrets or assume permissions carry over.
+
+Support progressive autonomy as a policy over the same execution loop: manual prompt/response transfer; assisted authorized browser/research interactions; supervised approved code changes; and bounded autonomy within explicitly authorized sandbox scope, budgets and stop conditions. Keep manual intervention, cancellation, evidence and recovery available. These are proposed modes, not current implementation claims.
+
+Research priority: existing coding agents, repository/context intelligence, reusable sandbox execution, supported browser integration, then portable task/execution-state formats. Require each proposed addition to demonstrate improved development capability, provider independence, affordability, reliability or user control. Defer complexity without evidence. Existing MVP acceptance criteria remain unchanged.
+
 ## 17. Overall Direction
 
 The intended result is a modular cognitive platform built from interconnected knowledge, memory, conversation, and execution systems.
