@@ -12,10 +12,16 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 | Human interaction | [Application Property Inspector](https://github.com/KRMRGold/Meta-Modules/blob/main/modules/application-property-inspector.md) | Reusable inspector contracts |
 | Observability and evaluation | [Arize Phoenix](https://github.com/Arize-ai/phoenix) | Traces, evaluation and debugging |
 | Infrastructure and security | [Cloud AI Roadmap](https://github.com/KRMRGold/Meta-Modules/blob/main/roadmaps/SMH-Tree-Cloud-AI-Roadmap.md) | Local/cloud experiments, infrastructure and learning |
-
 | Coding-agent harnesses | [Aider](https://github.com/Aider-AI/aider), [OpenHands](https://github.com/All-Hands-AI/OpenHands), [Cline](https://github.com/cline/cline), [SWE-agent](https://github.com/SWE-agent/SWE-agent) | Reusable coding-agent backends, editing, execution and verification |
 | Repository intelligence | [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) | Repository maps, syntax-aware context and semantic navigation |
 | Execution environments | [Dev Containers](https://containers.dev/), [Docker](https://docs.docker.com/) | Environment discovery, reproducibility and isolation evaluation |
+
+| Agent harnesses | [Deep Agents](https://github.com/langchain-ai/deepagents), [Pi](https://github.com/badlogic/pi-mono), [OpenCode](https://github.com/anomalyco/opencode) | Context compaction, delegation, minimal execution loops and provider-independent coding |
+| Platform harnesses | [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-python), [Codex](https://github.com/openai/codex), [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | Session persistence, checkpointing, app-server interfaces, planning and approvals |
+| Orchestration | [LangGraph](https://github.com/langchain-ai/langgraph), [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) | Durable graph execution, handoffs, guardrails and tracing |
+| Provider routing | [LiteLLM](https://github.com/BerriAI/litellm), [OpenRouter](https://openrouter.ai/) | Unified model interfaces, fallback routing and cost visibility |
+| Browser execution | [Browser Use](https://github.com/browser-use/browser-use), [Playwright](https://github.com/microsoft/playwright) | Authorized browser workflows, browser control and execution feedback within service policies |
+| Tool interoperability | [Model Context Protocol](https://github.com/modelcontextprotocol) | Standardized tool discovery and integration |
 
 ## Detailed reading
 
