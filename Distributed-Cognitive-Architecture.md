@@ -1,5 +1,5 @@
 # Distributed Cognitive Architecture
-**Design Document — v0.11**
+**Design Document — v0.12**
 
 ## Architecture overview and navigation
 
@@ -865,6 +865,8 @@ Initial candidates:
 Different tasks may use different models, including conversation, extraction, research, verification, embeddings, and lightweight background processing.
 
 Each task should declare whether remote processing is allowed. Local information must not be sent to a remote provider merely because that provider is configured.
+
+**Gateway prior art (research only).** [Magpie](https://github.com/yetone/magpie) documents a local multi-protocol gateway, provider and intent routing, request/response middleware, privacy masking, quota and context monitoring, and OTLP export. Compare it with LiteLLM and direct adapters before building equivalent infrastructure. Evaluate a replaceable gateway adapter using synthetic requests and an authorized local provider first; check streaming, tool-call translation, cancellation, routing provenance, failure handling and compatibility with per-inference context reconstruction (section 6.1). Keep SMH-Tree authoritative for task/context state, consent, execution and branch history; gateway telemetry is supplementary (section 7.13). Masking is not a substitute for data minimization or permission checks; verify fail-closed behavior, credential access, telemetry and logging before real data. Do not assume subscription bridging is permitted, free or unlimited; respect provider terms and explicit cost boundaries. These are README-documented capabilities, not independently tested results or a dependency decision. See the [technical reference](https://github.com/yetone/magpie/blob/main/docs/reference.md) and [middleware documentation](https://usemagpie.ai/docs/plugins).
 
 ### 16.5 Desktop-to-Backend Communication
 
