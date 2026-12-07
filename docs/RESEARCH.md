@@ -20,6 +20,7 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 | Platform harnesses | [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-python), [Codex](https://github.com/openai/codex), [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | Session persistence, checkpointing, app-server interfaces, planning and approvals |
 | Orchestration | [LangGraph](https://github.com/langchain-ai/langgraph), [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) | Durable graph execution, handoffs, guardrails and tracing |
 | Provider routing | [LiteLLM](https://github.com/BerriAI/litellm), [OpenRouter](https://openrouter.ai/) | Unified model interfaces, fallback routing and cost visibility |
+| AI gateway and agent configuration | [Magpie](https://github.com/yetone/magpie), [reference](https://github.com/yetone/magpie/blob/main/docs/reference.md) | Evaluate reusable provider routing, request middleware, privacy masking, quota/context observability and shared agent configuration; see architecture section 16.4. README claims only; not adopted. |
 | Browser execution | [Browser Use](https://github.com/browser-use/browser-use), [Playwright](https://github.com/microsoft/playwright) | Authorized browser workflows, browser control and execution feedback within service policies |
 | Tool interoperability | [Model Context Protocol](https://github.com/modelcontextprotocol) | Standardized tool discovery and integration |
 
