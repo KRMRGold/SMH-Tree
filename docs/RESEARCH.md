@@ -6,6 +6,7 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 | --- | --- | --- |
 | Knowledge and memory | [Mimir-0](https://github.com/gurgon-ai/mimir-0) | Provenance, typed memory, consolidation and failure safeguards |
 | Context engineering | [Contextual Discovery and Consideration Architecture](https://github.com/KRMRGold/Meta-Modules/blob/main/modules/contextual-discovery-and-consideration.md) | Scoped discovery and selection |
+| Context-first execution | [ICM Architect](https://github.com/RinDig/icm-architect), [ICM paper](https://arxiv.org/abs/2603.16021) | Selective context, explicit step contracts, single-agent baseline, persistent state and cold-start walk tests; architecture section 6.1. Method reviewed, performance untested; not adopted as a dependency. |
 | Cognitive orchestration | [HashiCorp Agent Skills](https://github.com/hashicorp/agent-skills) | Skill packaging, routing and evaluation |
 | Model intelligence | [Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/) | Compute-adaptive inference and internal recurrence |
 | Human interaction | [Cursor Design Mode](https://cursor.com/blog/design-mode), [Put-That-There](https://doi.org/10.1145/800250.807503), [Sketch-n-Sketch](https://ravichugh.github.io/sketch-n-sketch/), [Design Mode](https://github.com/SandeepBaskaran/design-mode), [Onlook](https://github.com/onlook-dev/onlook), [DragDiffusion](https://github.com/Yujun-Shi/DragDiffusion) | Shared attention, direct manipulation and precise editing |
