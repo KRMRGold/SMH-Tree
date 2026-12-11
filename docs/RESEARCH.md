@@ -4,6 +4,8 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 
 | Domain | Reference | Research purpose |
 | --- | --- | --- |
+| Intelligence augmentation | [Engelbart, Augmenting Human Intellect (1962)](https://www.dougengelbart.org/content/view/138/) | Human-directed reasoning, flexible symbol structures, branching and evaluation of the whole working system; architecture section 2.2. |
+| Durable AI working environments | [Clief Notes](https://www.skool.com/cliefnotes/about) | Practitioner examples of file-based context and reusable model-independent methods; public description only, not adopted. |
 | Knowledge and memory | [Mimir-0](https://github.com/gurgon-ai/mimir-0) | Provenance, typed memory, consolidation and failure safeguards |
 | Context engineering | [Contextual Discovery and Consideration Architecture](https://github.com/KRMRGold/Meta-Modules/blob/main/modules/contextual-discovery-and-consideration.md) | Scoped discovery and selection |
 | Context-first execution | [ICM Architect](https://github.com/RinDig/icm-architect), [ICM paper](https://arxiv.org/abs/2603.16021) | Selective context, explicit step contracts, single-agent baseline, persistent state and cold-start walk tests; architecture section 6.1. Method reviewed, performance untested; not adopted as a dependency. |
