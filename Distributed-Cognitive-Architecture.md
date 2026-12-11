@@ -85,6 +85,12 @@ Existing projects should be reused when they already provide suitable functional
 
 **The architecture owns the relationships between components, not necessarily their implementations.**
 
+### 2.2 Human intelligence augmentation (research perspective)
+
+[Douglas Engelbart, Augmenting Human Intellect (1962)](https://www.dougengelbart.org/content/view/138/), Sections II-A and II-C-5, provides foundational prior art for improving human problem-solving through tools, representations, methods and learned skills, including flexible exploration and revision of thought structures. For SMH-Tree, evaluate whether branching, inspectable context and reversible exploration help users understand alternatives, resume reasoning and make decisions without losing provenance. Compare against linear chat using the same model and task; record comprehension, decision quality, context recovery, time and intervention effort. Agent autonomy is a means, not a substitute for user agency. This research perspective does not change MVP scope or imply implementation.
+
+[Clief Notes](https://www.skool.com/cliefnotes/about) is a contemporary learning lead for durable file-based context and model-independent workflows. Evaluate examples alongside the ICM baseline in section 6.1; no course implementation or performance claims have been verified, and no integration is proposed here.
+
 ## 3. Overall Architecture
 
 The system consists of three primary layers, supported by a persistent graph foundation and a modular integration layer.
