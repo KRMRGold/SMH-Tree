@@ -2,6 +2,13 @@
 
 A local-first desktop platform for persistent, branching, memory-backed AI conversations with an epistemic record of claims, evidence, and contradictions.
 
+Explore alternative lines of thought while retaining the context and evidence behind each conversation.
+
+**Core mechanics:** Branch conversations from existing context, checkpoint workflows, and explicitly extract claims. See the recorded project status for the distinction between accepted and candidate functionality.
+
+**Development:** Human-directed architecture and AI-assisted implementation using a Python backend, uv, and an Electron desktop shell. The specifications, setup instructions and verification records below describe the current scope.
+
+
 ## Project status
 
 **Recorded accepted baseline:** M7 — Checkpointed workflows and explicit claim extraction (backend 0.7.0; 83 CI tests and 83 user-reported Windows tests passed).
