@@ -1,6 +1,7 @@
 {
   "name": "smh-tree-desktop",
   "version": "0.10.0",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "description": "SMH-Tree desktop shell",
   "type": "module",

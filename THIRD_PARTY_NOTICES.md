@@ -4,6 +4,12 @@ These notices do not change the project’s own license or grant rights beyond u
 
 This covers npm packages only. Electron and its bundled Chromium/Node notices must accompany any packaged desktop distribution even if Electron is listed as a development dependency. Python packages in backend/uv.lock and exact model weights/provider terms are separate and unresolved. Local inference does not confer model redistribution rights.
 
+## Distribution review under GPL-3.0-or-later
+
+SMH-Tree's original project material is licensed under [GNU GPL v3 or later](LICENSE) (`GPL-3.0-or-later`). Earlier MIT-licensed revisions retain their original grants. The npm inventory below lists MIT and Apache-2.0 dependencies; preserve the original license and copyright notices. This change is not a complete dependency or distribution audit.
+
+Before distributing the desktop installer, bundled backend, or other builds, verify the exact artifact's full dependency inventory (including Electron, Chromium, Node, the Python/PyInstaller sidecar, native libraries, and any bundled model weights), GPL compatibility and permitted redistribution scope. Preserve required upstream notices and the project GPL text in the delivered artifact, provide Corresponding Source for the exact build as required by GPLv3 section 6, and verify installer and runtime terms do not impose prohibited further restrictions. Review separately distributed models and hosted provider contracts on their own terms. Do not treat a passing build or this npm inventory as release compliance evidence.
+
 ## Package inventory
 
 | Package (release) | Declared license | Evidence |

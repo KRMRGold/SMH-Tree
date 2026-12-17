@@ -76,4 +76,4 @@ The backend also provides Ollama and OpenAI-compatible provider adapters, stream
 
 ## License and attribution
 
-See [LICENSE](LICENSE) for the project's own license. See [Third-party notices](THIRD_PARTY_NOTICES.md) for external components, their terms, and remaining verification limits.
+SMH-Tree's original project material is licensed under the [GNU General Public License, version 3 or later](LICENSE) (`GPL-3.0-or-later`), to the extent the relevant rights are held. Commercial and noncommercial use, modification and redistribution are permitted under its terms. Covered distributed derivatives must preserve the applicable GPL freedoms. Third-party components retain their respective licenses; see [Third-party notices](THIRD_PARTY_NOTICES.md) for attribution and unresolved distribution checks. Earlier MIT-licensed revisions retain their original license grants.
