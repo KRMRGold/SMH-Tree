@@ -19,6 +19,9 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 | Repository intelligence | [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) | Repository maps, syntax-aware context and semantic navigation |
 | Execution environments | [Dev Containers](https://containers.dev/), [Docker](https://docs.docker.com/) | Environment discovery, reproducibility and isolation evaluation |
 | Agent harnesses | [Deep Agents](https://github.com/langchain-ai/deepagents), [Pi](https://github.com/badlogic/pi-mono), [OpenCode](https://github.com/anomalyco/opencode) | Context compaction, delegation, minimal execution loops and provider-independent coding |
+| Repository event signaling and durable queues | [GitHub webhook events](https://docs.github.com/en/webhooks/webhook-events-and-payloads), [Notifications API](https://docs.github.com/en/rest/activity/notifications), [Actions events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [GitHub issue search](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests), [runner security](https://docs.github.com/en/actions/reference/security/secure-use) | Read-only polling, task/CI handoff signals, event deduplication and trust boundaries; architecture section 7.9. Use human-driven browser/GitHub workflow first. |
+| Hybrid agent sessions | [OpenCode agents](https://opencode.ai/docs/agents/), [compaction](https://opencode.ai/docs/compaction/) | Coordinator/worker sessions, fresh scoped context, persistent task state and compression; extend existing orchestration rather than building a parallel engine. |
+| Local model inference | [Splash](https://github.com/incoai/splash), [llama.cpp](https://github.com/ggml-org/llama.cpp), [MiniCPM5-15B-A2.5B](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B) | Evaluate Apple Silicon-specific acceleration, cross-platform serving and sparse local worker models; runtime/hardware compatibility and performance not tested. |
 | Platform harnesses | [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-python), [Codex](https://github.com/openai/codex), [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) | Session persistence, checkpointing, app-server interfaces, planning and approvals |
 | Orchestration | [LangGraph](https://github.com/langchain-ai/langgraph), [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) | Durable graph execution, handoffs, guardrails and tracing |
 | Provider routing | [LiteLLM](https://github.com/BerriAI/litellm), [OpenRouter](https://openrouter.ai/) | Unified model interfaces, fallback routing and cost visibility |
@@ -30,7 +33,7 @@ Navigation catalog for research candidates, not an implementation plan. The [arc
 | Codebase comprehension and review | [How](https://github.com/poteto/how), [pstack](https://github.com/poteto/plugins/tree/main/pstack) | Scoped exploration, multi-model comparison, architectural sketches, decision/evidence trails and blinded behavior evaluation; compare within existing guidance. |
 | Runtime verification | [Verification Skill Example](https://github.com/poteto/verification-skill-example) | Feature-oriented test inventory, real interaction paths, accessibility snapshots and observable side-effect tests; fictional example omits the UI driver. |
 
-Documentation inspected 2026-12-16; these are research candidates, not adopted tools or verified runtime capabilities.
+Documentation inspected through 2026-12-17; these are research candidates, not adopted tools or verified runtime capabilities.
 
 ## Detailed reading
 
