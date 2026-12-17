@@ -1,0 +1,79 @@
+schema_version: "1"
+project: SMH-Tree
+guidance_source:
+  repository: KRMRGold/Meta-Modules
+  canonical_branch: main
+adoptions:
+  - name: Development State Machine Workflow
+    type: specialized-workflow
+    source:
+      path: workflows/Development-State-Machine-Workflow.md
+    initial_adoption:
+      version: "1.6.0"
+      commit: "264da140f5eefb016e8449ff94d4a38df92559ed"
+    effective_revision:
+      version: "1.9.2"
+      commit: "2ab8a7052ac4efc569f614f7d46a3c2735089123"
+    update_policy: follow-current
+    deviations:
+      - "SMH-Tree maps M0-M10 milestones to workflow passes as documented in Build-spec.md."
+  - name: Context Continuity
+    type: foundational
+    source:
+      path: modules/context-continuity.md
+    initial_adoption:
+      version: "0.1.1"
+      commit: "04896128dc8b6946e6209b85efc9319591df3d77"
+    effective_revision:
+      version: "0.2.1"
+      commit: "dd58244cce6ba355667c645b5918fa67b518b1d5"
+    update_policy: follow-current
+    deviations: []
+  - name: Testing and Verification
+    type: specialized
+    source:
+      path: modules/testing-and-verification.md
+    initial_adoption:
+      version: "0.1.1"
+      commit: "6877def5cbadfec792528a8ca3f6e20ccb3ef6d4"
+    effective_revision:
+      version: "0.1.2"
+      commit: "2d996f4b46022023edbdb669a25819c37bd0d41b"
+    update_policy: follow-current
+    deviations: []
+  - name: Cybersecurity and Secure Engineering
+    type: specialized
+    source:
+      path: modules/cybersecurity-and-secure-engineering.md
+    initial_adoption:
+      version: "0.1.0"
+      commit: "85d25ca407a4df36d37f3c4375613e77d5d5acb8"
+    effective_revision:
+      version: "0.1.0"
+      commit: "85d25ca407a4df36d37f3c4375613e77d5d5acb8"
+    update_policy: follow-current
+    deviations: []
+  - name: Code Review and Change Assurance
+    type: specialized
+    source:
+      path: modules/code-review-and-change-assurance.md
+    initial_adoption:
+      version: "0.1.0"
+      commit: "57b9fb6e9658590bdd3bd24f96e70a92509eb1f2"
+    effective_revision:
+      version: "0.1.0"
+      commit: "57b9fb6e9658590bdd3bd24f96e70a92509eb1f2"
+    update_policy: follow-current
+    deviations: []
+  - name: Sandboxing and Safe Execution
+    type: specialized
+    source:
+      path: modules/sandboxing-and-safe-execution.md
+    initial_adoption:
+      version: "0.1.0"
+      commit: "76a00e9f2d3a2c847fb87392ff4bb64c25644dcd"
+    effective_revision:
+      version: "0.1.0"
+      commit: "76a00e9f2d3a2c847fb87392ff4bb64c25644dcd"
+    update_policy: follow-current
+    deviations: []
