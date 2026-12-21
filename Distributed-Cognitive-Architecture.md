@@ -693,6 +693,20 @@ The underlying models become replaceable reasoning engines. Fine-tuning may be u
 
 A better model can be introduced without discarding the accumulated knowledge and operational infrastructure. Likewise, an individual model can be replaced without losing conversation continuity.
 
+### 9.1 Cross-model representation alignment and portable model customization (research)
+
+Research note, 2026-12-20. The current architecture uses external memory and text/tool contracts; this is a distinct longer-term possibility, not an MVP requirement.
+
+- [The Platonic Representation Hypothesis (Huh et al., ICML 2024)](https://arxiv.org/abs/2405.07987) hypothesizes that learned representations converge toward shared structure across independently trained models and modalities. Similarity is not universal equivalence.
+- [Plato's Key (Cheng, Liu, Yau and Ré, Hazy Research, 2026-11-25)](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) reports that an aligned hidden state can enable factual recall in another base LLM without changing either model's weights. Across 12 models from eight families, the reported median transfer accuracy is 41%, compared with 55% for the recipient's own hidden-state swap. This is evidence for partial functional compatibility, not proof of complete knowledge equivalence or a universal model-independent coordinate system. Primary research description reviewed; results not reproduced here.
+- [Audio-encoded model modification (Elder Plinius, social-media report)](https://x.com/elder_plinius/status/2134821785510268939): the user shared a report claiming that a compact encoded modification can substantially alter refusal behavior in a 422B-parameter model while retaining much of its tested math performance. This report was not independently retrieved or reproduced; one behavioral benchmark and one math benchmark cannot establish general capability preservation.
+
+**Research connection:** Could independently learned representations share enough structure that model-specific customization can eventually be expressed in a shared conceptual space? Investigate latent communication, cross-model factual retrieval, portable representations and the possibility of model-independent specifications for benign capabilities. Distinguish activation-space alignment (transferring temporary internal states), knowledge acquisition (adding facts not previously known), and parameter-space modifications (changing durable learned behavior). The cited studies do not demonstrate that a weight patch can be translated between different model families.
+
+For SMH-Tree, a candidate future role is an optional representation-interoperability research interface alongside the existing text/context exchange. Evaluate ordinary text and retrieval as the baseline. Research should use benign tasks, held-out examples, same-model and mismatched-model controls, generalization checks, and explicit privacy/consent controls for hidden states. Retain model/version identity and provenance; do not automatically load, modify or distribute model artifacts. Hosted text-only APIs may not expose the relevant internal state. Keep this independent of current provider routing, and do not make model modifications a condition of participation in the network.
+
+Related: [RepoGuard model-artifact supply-chain research](https://github.com/KRMRGold/RepoGuard/blob/main/docs/PRIOR-ART.md#model-artifact-integrity-and-encoded-modifications-research) and [MetaModules future architecture](https://github.com/KRMRGold/MetaModules/blob/main/architecture/Future-Workflow-System-and-Metadata-Notes.md#9-evolution-and-discussion-proposals-not-adopted).
+
 ## 10. Uncertainty and External Resources
 
 The system should not be pressured to generate an answer when reliable information is unavailable.
